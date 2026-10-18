@@ -109,4 +109,21 @@ describe('generatePalettes', () => {
       }
     }
   });
+
+  test('body text passes AA when each remix control is pushed to either extreme', () => {
+    for (const profile of profiles) {
+      for (const key of ['warmth', 'boldness', 'brightness'] as const) {
+        for (const value of [-1, 1]) {
+          const palettes = generatePalettes({
+            profile,
+            seed: 3,
+            remix: { shift: { warmth: 0, boldness: 0, brightness: 0, [key]: value } },
+          });
+          for (const palette of palettes) {
+            for (const pair of palette.contrast.slice(0, 2)) expect(pair.passAA).toBe(true);
+          }
+        }
+      }
+    }
+  });
 });

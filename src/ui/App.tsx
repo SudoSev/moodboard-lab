@@ -7,7 +7,7 @@ import { readableOn } from '../engine/contrast';
 import { exportCss } from '../export/css';
 import { exportJson } from '../export/json';
 import { exportTailwind } from '../export/tailwind';
-import type { Palette, Profile, Role } from '../types';
+import type { Palette, Profile, Role, Shift } from '../types';
 import { readUrlState, writeUrlState } from '../state/urlState';
 import './app.css';
 
@@ -22,6 +22,12 @@ const ROLE_NAMES: Record<Role, string> = {
 };
 const DEFAULT_COUNT = 12;
 const MAX_COUNT = 48;
+const DEFAULT_SHIFT: Shift = { warmth: 0, boldness: 0, brightness: 0 };
+const REMIX_CONTROLS: { key: keyof Shift; label: string; negative: string; positive: string }[] = [
+  { key: 'warmth', label: 'Cooler / warmer', negative: 'Cooler', positive: 'Warmer' },
+  { key: 'boldness', label: 'Softer / bolder', negative: 'Softer', positive: 'Bolder' },
+  { key: 'brightness', label: 'Darker / lighter', negative: 'Darker', positive: 'Lighter' },
+];
 const WebsiteHero = lazy(() => import('./previews/WebsiteHero'));
 const BusinessCard = lazy(() => import('./previews/BusinessCard'));
 const SocialPost = lazy(() => import('./previews/SocialPost'));
@@ -136,13 +142,19 @@ function ContrastTable({ palette }: { palette: Palette }) {
 
 function DetailDialog({
   palette,
+  shift,
   onClose,
   onCopy,
+  onShiftChange,
+  onResetShift,
   announcement,
 }: {
   palette: Palette | null;
+  shift: Shift;
   onClose: () => void;
   onCopy: (value: string, label: string) => void;
+  onShiftChange: (shift: Shift) => void;
+  onResetShift: () => void;
   announcement: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -159,12 +171,7 @@ function DetailDialog({
     return () => dialog.removeEventListener('click', closeOnBackdrop);
   }, [palette]);
   return (
-    <dialog
-      ref={ref}
-      className="detail-dialog"
-      aria-labelledby="detail-title"
-      onClose={onClose}
-    >
+    <dialog ref={ref} className="detail-dialog" aria-labelledby="detail-title" onClose={onClose}>
       {palette && (
         <div className="dialog-content">
           <button
@@ -257,6 +264,47 @@ function DetailDialog({
               </Suspense>
             </div>
           </section>
+          <section className="remix-panel" aria-labelledby="remix-title">
+            <div className="remix-heading">
+              <h3 id="remix-title">Remix this palette</h3>
+              <button
+                type="button"
+                className="remix-reset"
+                onClick={onResetShift}
+                disabled={Object.values(shift).every((value) => value === 0)}
+              >
+                Reset
+              </button>
+            </div>
+            <div className="remix-controls">
+              {REMIX_CONTROLS.map(({ key, label, negative, positive }) => {
+                const value = shift[key];
+                const current =
+                  value === 0
+                    ? 'Balanced 0'
+                    : `${value > 0 ? positive : negative} ${value > 0 ? '+' : ''}${value.toFixed(1)}`;
+                return (
+                  <div className="remix-control" key={key}>
+                    <div className="remix-control-label">
+                      <label htmlFor={`remix-${key}`}>{label}</label>
+                      <output htmlFor={`remix-${key}`}>{current}</output>
+                    </div>
+                    <input
+                      id={`remix-${key}`}
+                      type="range"
+                      min="-1"
+                      max="1"
+                      step="0.1"
+                      value={value}
+                      onChange={(event) =>
+                        onShiftChange({ ...shift, [key]: Number(event.currentTarget.value) })
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </section>
           <p className="reasoning">{palette.reasoning}</p>
           <ContrastTable palette={palette} />
           <section className="note-block" aria-labelledby="note-title">
@@ -306,17 +354,18 @@ export function App() {
   const initial = useMemo(() => readUrlState(), []);
   const [profile, setProfile] = useState(initial.profile);
   const [seed, setSeed] = useState(initial.seed);
+  const [shift, setShift] = useState(initial.shift);
   const [card, setCard] = useState<number | null>(initial.card);
   const [count, setCount] = useState(countForCard(initial.card));
   const [announcement, setAnnouncement] = useState('');
   const [copyToast, setCopyToast] = useState({ id: 0, message: '' });
   const palettes = useMemo(
     () =>
-      generatePalettes({ profile, seed }, count).map((palette) => ({
+      generatePalettes({ profile, seed, remix: { shift } }, count).map((palette) => ({
         ...palette,
         note: NOTES[profile],
       })),
-    [profile, seed, count],
+    [profile, seed, shift, count],
   );
   const selectedPalette = card === null ? null : (palettes[card] ?? null);
 
@@ -325,6 +374,7 @@ export function App() {
       const state = readUrlState();
       setProfile(state.profile);
       setSeed(state.seed);
+      setShift(state.shift);
       setCard(state.card);
       setCount(countForCard(state.card));
     };
@@ -332,11 +382,21 @@ export function App() {
     return () => window.removeEventListener('popstate', sync);
   }, []);
 
-  function update(nextProfile: Profile, nextSeed: number, nextCard: number | null) {
+  function update(
+    nextProfile: Profile,
+    nextSeed: number,
+    nextCard: number | null,
+    nextShift: Shift = shift,
+    replace = false,
+  ) {
     setProfile(nextProfile);
     setSeed(nextSeed);
+    setShift(nextShift);
     setCard(nextCard);
-    writeUrlState({ profile: nextProfile, seed: nextSeed, card: nextCard });
+    writeUrlState(
+      { profile: nextProfile, seed: nextSeed, shift: nextShift, card: nextCard },
+      replace,
+    );
   }
 
   async function copy(value: string, label = value) {
@@ -433,8 +493,11 @@ export function App() {
       )}
       <DetailDialog
         palette={selectedPalette}
+        shift={shift}
         onCopy={copy}
         announcement={announcement}
+        onShiftChange={(nextShift) => update(profile, seed, card, nextShift, true)}
+        onResetShift={() => update(profile, seed, card, DEFAULT_SHIFT)}
         onClose={() => {
           if (card !== null) update(profile, seed, null);
         }}
