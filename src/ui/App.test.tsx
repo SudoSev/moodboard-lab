@@ -88,5 +88,8 @@ test('clicking a detail swatch code copies its color', async () => {
   fireEvent.click(copyCode);
 
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(hex));
-  expect(document.querySelector('.copy-toast')?.textContent).toBe(`${hex} copied to clipboard.`);
+  expect(dialog.querySelector('.copy-toast-dialog')?.textContent).toBe(
+    `${hex} copied to clipboard.`,
+  );
+  expect(document.querySelector('.copy-toast:not(.copy-toast-dialog)')).toBeNull();
 });

@@ -154,6 +154,7 @@ function DetailDialog({
   shift,
   onClose,
   onCopy,
+  copyToast,
   onShiftChange,
   onResetShift,
   announcement,
@@ -162,6 +163,7 @@ function DetailDialog({
   shift: Shift;
   onClose: () => void;
   onCopy: (value: string, label?: string) => void;
+  copyToast: { id: number; message: string; inDialog: boolean };
   onShiftChange: (shift: Shift) => void;
   onResetShift: () => void;
   announcement: string;
@@ -362,6 +364,11 @@ function DetailDialog({
           </details>
         </div>
       )}
+      {palette && copyToast.inDialog && copyToast.message && (
+        <output key={copyToast.id} className="copy-toast copy-toast-dialog" aria-hidden="true">
+          {copyToast.message}
+        </output>
+      )}
     </dialog>
   );
 }
@@ -374,7 +381,7 @@ export function App() {
   const [card, setCard] = useState<number | null>(initial.card);
   const [count, setCount] = useState(countForCard(initial.card));
   const [announcement, setAnnouncement] = useState('');
-  const [copyToast, setCopyToast] = useState({ id: 0, message: '' });
+  const [copyToast, setCopyToast] = useState({ id: 0, message: '', inDialog: false });
   const palettes = useMemo(
     () =>
       generatePalettes({ profile, seed, remix: { shift } }, count).map((palette) => ({
@@ -415,16 +422,16 @@ export function App() {
     );
   }
 
-  async function copy(value: string, label = value) {
+  async function copy(value: string, label = value, inDialog = false) {
     try {
       await navigator.clipboard.writeText(value);
       const message = `${label} copied to clipboard.`;
       setAnnouncement(message);
-      setCopyToast((toast) => ({ id: toast.id + 1, message }));
+      setCopyToast((toast) => ({ id: toast.id + 1, message, inDialog }));
     } catch {
       const message = `Could not copy ${label}.`;
       setAnnouncement(message);
-      setCopyToast((toast) => ({ id: toast.id + 1, message }));
+      setCopyToast((toast) => ({ id: toast.id + 1, message, inDialog }));
     }
   }
 
@@ -502,7 +509,7 @@ export function App() {
       <output className="sr-only" aria-live="polite">
         {announcement || `${palettes.length} ${profile} palettes loaded.`}
       </output>
-      {copyToast.message && (
+      {copyToast.message && !copyToast.inDialog && (
         <output key={copyToast.id} className="copy-toast" aria-hidden="true">
           {copyToast.message}
         </output>
@@ -510,11 +517,13 @@ export function App() {
       <DetailDialog
         palette={selectedPalette}
         shift={shift}
-        onCopy={copy}
+        onCopy={(value, label) => copy(value, label, true)}
+        copyToast={copyToast}
         announcement={announcement}
         onShiftChange={(nextShift) => update(profile, seed, card, nextShift, true)}
         onResetShift={() => update(profile, seed, card, DEFAULT_SHIFT)}
         onClose={() => {
+          setCopyToast((toast) => (toast.inDialog ? { ...toast, message: '' } : toast));
           if (card !== null) update(profile, seed, null);
         }}
       />

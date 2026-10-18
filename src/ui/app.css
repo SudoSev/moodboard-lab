@@ -491,6 +491,11 @@ thead th {
   transform: translateX(-50%);
   animation: copy-toast 2.6s ease both;
 }
+.copy-toast-dialog {
+  position: absolute;
+  bottom: 1.25rem;
+  z-index: 3;
+}
 @keyframes copy-toast {
   0% {
     opacity: 0;
