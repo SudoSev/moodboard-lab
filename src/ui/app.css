@@ -32,7 +32,7 @@
 .site-tagline,
 .site-footer {
   color: var(--color-muted);
-  font-size: 0.83rem;
+  font-size: 0.95rem;
 }
 .intro {
   padding: clamp(3.5rem, 9vw, 7.5rem) 0 4rem;
@@ -41,7 +41,7 @@
 .eyebrow {
   margin: 0 0 0.7rem;
   color: #755e4a;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-ink);
-  font: 600 0.9rem var(--font-body);
+  font: 600 1rem var(--font-body);
   cursor: pointer;
 }
 .surprise-button span {
@@ -107,7 +107,7 @@
   padding: 0.55rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  font: 600 0.88rem var(--font-body);
+  font: 600 0.95rem var(--font-body);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -118,7 +118,7 @@
 .results-label {
   margin: 1.3rem 0 0.85rem;
   color: var(--color-muted);
-  font-size: 0.9rem;
+  font-size: 1rem;
   text-transform: capitalize;
 }
 .results-label strong {
@@ -154,7 +154,7 @@
   min-height: 3.25rem;
   padding: 0 0.7rem;
   cursor: copy;
-  font: 600 0.69rem var(--font-mono);
+  font: 600 0.78rem var(--font-mono);
   letter-spacing: 0.015em;
 }
 .palette-band:nth-child(even) {
@@ -167,7 +167,7 @@
   border: 0;
   background: transparent;
   color: var(--color-ink);
-  font: 600 1rem var(--font-display);
+  font: 600 1.1rem var(--font-display);
   text-align: left;
   cursor: pointer;
 }
@@ -238,11 +238,11 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 0.65rem 0.4rem;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
 }
 .detail-swatches code,
 .advanced code {
-  font: 0.65rem var(--font-mono);
+  font: 0.75rem var(--font-mono);
 }
 .reasoning {
   color: var(--color-muted);
@@ -255,7 +255,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 caption {
   margin-bottom: 0.5rem;
@@ -269,7 +269,7 @@ td {
 }
 thead th {
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 .note-block {
   margin: 1.4rem 0;
@@ -284,7 +284,7 @@ thead th {
 .note-block p {
   margin: 0.35rem 0;
   color: #4d4950;
-  font-size: 0.9rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 .advanced {
@@ -309,7 +309,7 @@ thead th {
   border-top: 1px solid var(--color-line);
 }
 .advanced dt {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 .advanced dd {
   margin: 0;
@@ -352,7 +352,7 @@ thead th {
     width: min(100% - 1.25rem, 76rem);
   }
   .site-tagline {
-    font-size: 0.73rem;
+    font-size: 0.85rem;
   }
   .intro {
     padding: 3.25rem 0 3rem;
@@ -362,7 +362,7 @@ thead th {
   }
   .surprise-button {
     padding: 0.55rem 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     white-space: nowrap;
   }
   .palette-grid {
@@ -372,18 +372,16 @@ thead th {
   .palette-band {
     min-height: 2.8rem;
     padding: 0 0.5rem;
-    font-size: 0.61rem;
   }
   .palette-name {
-    font-size: 0.92rem;
+    font-size: 1rem;
+  }
+  .detail-swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .detail-swatches div {
-    min-height: 5rem;
-    padding: 0.5rem 0.25rem;
-    font-size: 0.62rem;
-  }
-  .detail-swatches code {
-    font-size: 0.54rem;
+    min-height: 5.5rem;
+    padding: 0.6rem 0.5rem;
   }
 }
 @media (max-width: 365px) {
