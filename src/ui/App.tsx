@@ -150,11 +150,21 @@ function DetailDialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    const closeOnBackdrop = (event: MouseEvent) => {
+      if (event.target === dialog) dialog.close();
+    };
+    dialog.addEventListener('click', closeOnBackdrop);
     if (palette && !dialog.open) dialog.showModal();
     if (!palette && dialog.open) dialog.close();
+    return () => dialog.removeEventListener('click', closeOnBackdrop);
   }, [palette]);
   return (
-    <dialog ref={ref} className="detail-dialog" aria-labelledby="detail-title" onClose={onClose}>
+    <dialog
+      ref={ref}
+      className="detail-dialog"
+      aria-labelledby="detail-title"
+      onClose={onClose}
+    >
       {palette && (
         <div className="dialog-content">
           <button
