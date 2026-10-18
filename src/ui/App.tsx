@@ -82,7 +82,7 @@ function PaletteCard({
   onCopy,
 }: {
   palette: Palette;
-  onOpen: () => void;
+  onOpen: (trigger: HTMLButtonElement) => void;
   onCopy: (hex: string) => void;
 }) {
   return (
@@ -93,7 +93,7 @@ function PaletteCard({
       <div className="palette-bands">
         <button
           className="palette-bands-open"
-          onClick={onOpen}
+          onClick={(event) => onOpen(event.currentTarget)}
           aria-label={`Open details for ${palette.name}`}
         />
         {ROLES.map((role, index) => (
@@ -114,7 +114,11 @@ function PaletteCard({
           </button>
         ))}
       </div>
-      <button className="palette-name" onClick={onOpen} aria-label={`Open ${palette.name} palette`}>
+      <button
+        className="palette-name"
+        onClick={(event) => onOpen(event.currentTarget)}
+        aria-label={`Open ${palette.name} palette`}
+      >
         {palette.name}
       </button>
     </article>
@@ -382,6 +386,7 @@ export function App() {
   const [count, setCount] = useState(countForCard(initial.card));
   const [announcement, setAnnouncement] = useState('');
   const [copyToast, setCopyToast] = useState({ id: 0, message: '', inDialog: false });
+  const dialogOpener = useRef<HTMLElement | null>(null);
   const palettes = useMemo(
     () =>
       generatePalettes({ profile, seed, remix: { shift } }, count).map((palette) => ({
@@ -485,7 +490,10 @@ export function App() {
               <PaletteCard
                 key={palette.id}
                 palette={palette}
-                onOpen={() => update(profile, seed, index)}
+                onOpen={(trigger) => {
+                  dialogOpener.current = trigger;
+                  update(profile, seed, index);
+                }}
                 onCopy={copy}
               />
             ))}
@@ -524,6 +532,9 @@ export function App() {
         onResetShift={() => update(profile, seed, card, DEFAULT_SHIFT)}
         onClose={() => {
           setCopyToast((toast) => (toast.inDialog ? { ...toast, message: '' } : toast));
+          const opener = dialogOpener.current;
+          dialogOpener.current = null;
+          requestAnimationFrame(() => opener?.focus());
           if (card !== null) update(profile, seed, null);
         }}
       />

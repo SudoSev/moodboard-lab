@@ -1,71 +1,55 @@
 # Moodboard Lab
 
-Pick a feeling, get a palette.
+**Pick a feeling, get a palette.** Explore color palettes shaped around 16 moods, preview them in familiar layouts, remix them, and copy the result into a project.
 
-Moodboard Lab turns a psychological profile (Trust, Calm, Royal, Futuristic, and more) into a grid of paint-chip color palettes. Open one to see it on realistic mockups, remix it with simple sliders, and export it as CSS, Tailwind, or JSON.
+[Open the live Vercel demo](https://moodboard-lab.vercel.app/) · [![CI](https://github.com/Ninjasnaz/moodboard-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ninjasnaz/moodboard-lab/actions/workflows/ci.yml)
 
-**Status:** Phases 1 to 3 are done: scaffold, tested palette generation, and WCAG contrast checks. The core UI is next. [Open the live site](https://moodboard-lab.vercel.app/).
+![Moodboard Lab walkthrough: choose a mood, preview and remix a palette, then copy JSON](docs/assets/demo.gif)
 
-## Planned features
+## Screenshots
 
-- 16 profile pills that load palettes for the feeling they target
-- Paint-chip palette cards with generated names
-- Text contrast that passes WCAG AA on every palette
-- Four realistic previews: website hero, business card, social post, app screen
-- Remix sliders for warmth, boldness, and brightness, shareable by URL
-- Export to CSS variables, a Tailwind config, or JSON
-- No accounts, cookies, analytics, or third-party requests
+![Desktop view showing the mood selector and palette grid](docs/assets/home-desktop.png)
 
-## Planned stack
+<img src="docs/assets/home-mobile.png" alt="Mobile view showing the mood selector and palette cards" width="320">
 
-| Part       | Choice                                              |
-| ---------- | --------------------------------------------------- |
-| App        | Vite, React, TypeScript                             |
-| Styling    | Tailwind, native HTML elements, CSS-first motion    |
-| Color math | OKLCH with `culori`                                 |
-| Tests      | Vitest with Testing Library (Playwright in Phase 8) |
-| Hosting    | Vercel                                              |
+## What it does
+
+- Browse 12 generated palettes for each of 16 moods.
+- Open a palette to see website, business card, social post, and app screen previews.
+- Remix warmth, boldness, and brightness, with the selected palette and settings shareable by URL.
+- Copy any color or export a palette as CSS variables, Tailwind config, or JSON.
+- See WCAG contrast ratios for each palette; body text is adjusted to meet AA on its background and surface.
+
+## How palette generation works
+
+Each mood has its own color ranges and harmony weights in `src/data/profiles.ts`. A seeded generator chooses hues and harmony, creates the five color roles in OKLCH, avoids near-duplicate hues in the same batch, applies the remix, and adjusts text lightness for AA contrast. Colors are then fitted to sRGB and returned with a generated name, contrast report, and short explanation. The same mood, seed, and remix always produce the same result.
+
+## Motion and accessibility
+
+Motion uses CSS transitions and keyframes, with content visible by default and animation limited to browsers that support it and users who have not requested reduced motion. A Playwright smoke flow checks keyboard use, palette copying, and same-origin requests on Chromium, WebKit, and an iPhone Safari profile. Axe scans the home page and palette dialog in those same browsers.
 
 ## Development
 
+Requires Node.js 22.12 or newer.
+
 ```bash
-npm install
-npm run dev          # local dev server
-npm run lint         # oxlint
-npm run typecheck    # tsc -b
-npm test             # Vitest
-npm run build        # typecheck and production build
-npm run format       # Prettier
+npm ci
+npm run dev
 ```
 
-Needs Node 22.12 or newer.
+Useful checks:
 
-## Performance baseline
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium webkit  # one-time browser setup
+npm run test:e2e
+```
 
-Measured at the end of Phase 1 with an empty app shell.
-
-| Asset                            | Size        | Gzip     |
-| -------------------------------- | ----------- | -------- |
-| JS (React 19)                    | 220.24 kB   | 68.91 kB |
-| CSS                              | 12.86 kB    | 3.71 kB  |
-| Fonts (Latin, self-hosted)       | about 90 kB | n/a      |
-| JS with Preact alias (test only) | 16.75 kB    | 7.11 kB  |
-
-**Decision:** React stays. Preact would save about 62 kB gzip, but React is not the bottleneck yet. **Switch trigger:** if initial JS passes 100 kB gzip by the end of Phase 5, add the Preact alias.
-
-**Targets:** initial JS at most 120 kB gzip, Lighthouse mobile performance 90+ and accessibility 95+, no layout shift from fonts.
-
-## Deploying
-
-The static site is hosted on Vercel and deploys from the private GitHub repo. GitHub Actions runs lint, typecheck, tests, and build on pushes to `main`.
-
-## Docs
-
-- [Architecture](docs/ARCHITECTURE.md): design, data model, engine pipeline, decision log
-- [Phase plan](docs/PHASES.md): eight build phases with done-when checklists
-- [Handoff](docs/HANDOFF.md): project context for new working sessions
-- [Phase 3 builder handoff](docs/HANDOFF-PHASE-3.md): self-contained brief for another AI tool or developer
+GitHub Actions runs the checks on pushes to `main` and pull requests. Vercel hosts the live site from the private GitHub repository.
 
 ## License
 
-To be added before launch.
+The application source is licensed under the [MIT License](LICENSE). Bricolage Grotesque and Inter are separately licensed under the SIL Open Font License 1.1; their notices and license texts are served in [`public/licenses`](public/licenses).
