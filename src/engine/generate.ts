@@ -1,5 +1,6 @@
 import { PROFILES } from '../data/profiles';
 import type { GenerateInput, Harmony, OklchColor, Palette, Role } from '../types';
+import { adjustTextLightness, contrastResults } from './contrast';
 import { fitToGamut, toHex } from './gamut';
 import { accentHue, hueDistance, normalizeHue } from './harmony';
 import { makeName } from './name';
@@ -28,17 +29,23 @@ export function generatePalettes({ profile, seed, remix }: GenerateInput, count 
       harmony = pickWeighted(rng, rule.harmonies);
       hue = normalizeHue(between(rng, pick(rng, rule.hueRanges)));
     }
-    taken.push({ hue, harmony });
-
-    // Step 3 and 4: roles, then remix shift. The shift draws no random numbers,
-    // so remixing never changes which palettes a seed produces.
     const accent = rule.accentHues
       ? normalizeHue(between(rng, pick(rng, rule.accentHues)))
       : accentHue(rng, hue, harmony);
-    const roles = assignRoles(rng, rule, hue, accent);
-    const shifted = applyShift(roles, remix?.shift ?? NO_SHIFT);
     // Step 5: overrides go here (not built in v1).
-    // Step 6: contrast fix goes here (Phase 3).
+    // Step 6: fix text lightness only; a capped failure retries this slot from a derived seed.
+    let shifted = applyShift(assignRoles(rng, rule, hue, accent), remix?.shift ?? NO_SHIFT);
+    let text = adjustTextLightness(shifted.text, [shifted.background, shifted.surface]);
+    for (let attempt = 1; !text && attempt <= 10; attempt++) {
+      const retryRng = mulberry32(hashString(`${profile}:${seed}:${i}:contrast:${attempt}`));
+      shifted = applyShift(assignRoles(retryRng, rule, hue, accent), remix?.shift ?? NO_SHIFT);
+      text = adjustTextLightness(shifted.text, [shifted.background, shifted.surface]);
+    }
+    if (!text) {
+      throw new Error(`Could not generate an AA-readable ${profile} palette after 10 retries`);
+    }
+    shifted = { ...shifted, text };
+    taken.push({ hue, harmony });
 
     // Step 7: gamut clamp and hex.
     const colors = {} as Record<Role, OklchColor>;
@@ -47,6 +54,7 @@ export function generatePalettes({ profile, seed, remix }: GenerateInput, count 
       colors[role] = fitToGamut(shifted[role]);
       hex[role] = toHex(colors[role]);
     }
+    const contrast = contrastResults(hex);
 
     // Step 8: name, note, reasoning.
     const name = makeName(rng, names);
@@ -58,7 +66,7 @@ export function generatePalettes({ profile, seed, remix }: GenerateInput, count 
       harmony,
       colors,
       hex,
-      contrast: [], // Phase 3
+      contrast,
       note: { text: '', evidence: 'weak', caveat: '' }, // Phase 4 fills data/notes.ts
       reasoning: `Base hue ${Math.round(hue)}° with ${rule.accentHues ? `a signature accent at ${Math.round(accent)}°` : `a ${harmony} accent`}${rule.darkBackground ? ' on a dark background' : ''}.`,
     };

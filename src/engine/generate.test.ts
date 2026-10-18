@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { PROFILES } from '../data/profiles';
 import type { Profile, Role } from '../types';
+import { contrastRatio } from './contrast';
 import { generatePalettes } from './generate';
 
 const profiles = Object.keys(PROFILES) as Profile[];
@@ -73,6 +74,39 @@ describe('generatePalettes', () => {
     for (const p of generatePalettes({ profile: 'royal', seed: 1 })) {
       expect(p.colors.accent.h).toBeGreaterThanOrEqual(80);
       expect(p.colors.accent.h).toBeLessThanOrEqual(95);
+    }
+  });
+
+  test('reports all six contrast pairs using the final hex colors', () => {
+    const [palette] = generatePalettes({ profile: 'trust', seed: 1 });
+    expect(palette.contrast.map(({ foreground, background }) => [foreground, background])).toEqual([
+      ['text', 'background'],
+      ['text', 'surface'],
+      ['primary', 'background'],
+      ['accent', 'background'],
+      ['text', 'primary'],
+      ['text', 'accent'],
+    ]);
+    for (const { foreground, background, ratio } of palette.contrast) {
+      expect(ratio).toBeCloseTo(contrastRatio(palette.hex[foreground], palette.hex[background]));
+    }
+  });
+
+  test('body text passes AA for every profile, seed, and extreme shift', () => {
+    for (const profile of profiles) {
+      for (let seed = 0; seed < 20; seed++) {
+        for (const value of [-1, 0, 1]) {
+          const palettes = generatePalettes({
+            profile,
+            seed,
+            remix: { shift: { warmth: value, boldness: value, brightness: value } },
+          });
+          for (const palette of palettes) {
+            expect(palette.contrast).toHaveLength(6);
+            for (const pair of palette.contrast.slice(0, 2)) expect(pair.passAA).toBe(true);
+          }
+        }
+      }
     }
   });
 });
