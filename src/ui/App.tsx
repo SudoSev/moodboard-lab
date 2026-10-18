@@ -82,6 +82,11 @@ function PaletteCard({
   return (
     <article className="palette-card">
       <div className="palette-bands">
+        <button
+          className="palette-bands-open"
+          onClick={onOpen}
+          aria-label={`Open ${palette.name} palette`}
+        />
         {ROLES.map((role) => (
           <button
             className="palette-band"
@@ -294,6 +299,7 @@ export function App() {
   const [card, setCard] = useState<number | null>(initial.card);
   const [count, setCount] = useState(countForCard(initial.card));
   const [announcement, setAnnouncement] = useState('');
+  const [copyToast, setCopyToast] = useState({ id: 0, message: '' });
   const palettes = useMemo(
     () =>
       generatePalettes({ profile, seed }, count).map((palette) => ({
@@ -326,9 +332,13 @@ export function App() {
   async function copy(value: string, label = value) {
     try {
       await navigator.clipboard.writeText(value);
-      setAnnouncement(`${label} copied to clipboard.`);
+      const message = `${label} copied to clipboard.`;
+      setAnnouncement(message);
+      setCopyToast((toast) => ({ id: toast.id + 1, message }));
     } catch {
-      setAnnouncement(`Could not copy ${label}.`);
+      const message = `Could not copy ${label}.`;
+      setAnnouncement(message);
+      setCopyToast((toast) => ({ id: toast.id + 1, message }));
     }
   }
 
@@ -407,6 +417,11 @@ export function App() {
       <output className="sr-only" aria-live="polite">
         {announcement || `${palettes.length} ${profile} palettes loaded.`}
       </output>
+      {copyToast.message && (
+        <output key={copyToast.id} className="copy-toast" aria-hidden="true">
+          {copyToast.message}
+        </output>
+      )}
       <DetailDialog
         palette={selectedPalette}
         onCopy={copy}
