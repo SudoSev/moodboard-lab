@@ -573,3 +573,58 @@ thead th {
     display: none;
   }
 }
+@media (min-width: 901px) {
+  .detail-dialog {
+    width: min(58rem, calc(100% - 3rem));
+    max-height: min(92dvh, 60rem);
+  }
+  .dialog-content {
+    max-height: min(92dvh, 60rem);
+    font-size: 1.05rem;
+  }
+  .dialog-content > .eyebrow {
+    font-size: 0.9rem;
+  }
+  .dialog-content h2 {
+    font-size: 2.65rem;
+  }
+  .detail-swatches div {
+    min-height: 6.5rem;
+    font-size: 1rem;
+  }
+  .detail-swatches code,
+  .advanced code {
+    font-size: 0.85rem;
+  }
+  .preview-tabs button {
+    font-size: 1rem;
+  }
+  .remix-heading h3,
+  .note-block h3,
+  .export-panel h3 {
+    font-size: 1.2rem;
+  }
+  .remix-control-label {
+    font-size: 1rem;
+  }
+  .remix-control output {
+    font-size: 0.9rem;
+  }
+  table {
+    font-size: 1.05rem;
+  }
+  caption {
+    font-size: 1.2rem;
+  }
+  thead th {
+    font-size: 0.95rem;
+  }
+  .note-block p,
+  .export-panel p,
+  .advanced dt {
+    font-size: 1.05rem;
+  }
+  .export-panel button {
+    font-size: 1rem;
+  }
+}
