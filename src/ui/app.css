@@ -244,6 +244,39 @@
 .advanced code {
   font: 0.75rem var(--font-mono);
 }
+.preview-section {
+  margin: 1.5rem 0;
+}
+.preview-tabs {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-line);
+}
+.preview-tabs button {
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  padding: 0 0.8rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-muted);
+  font: 600 0.9rem var(--font-body);
+  cursor: pointer;
+}
+.preview-tabs button[aria-selected='true'] {
+  border-color: var(--color-focus);
+  color: var(--color-ink);
+}
+.preview-stage {
+  margin-top: 0.75rem;
+}
+.preview-loading {
+  min-height: 24rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+}
 .reasoning {
   color: var(--color-muted);
   line-height: 1.6;
@@ -286,6 +319,35 @@ thead th {
   color: #4d4950;
   font-size: 1rem;
   line-height: 1.5;
+}
+.export-panel {
+  margin: 1.4rem 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.export-panel h3 {
+  margin: 0;
+  font: 600 1.1rem var(--font-display);
+}
+.export-panel p {
+  margin: 0.4rem 0 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+.export-panel > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.export-panel button {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 600 0.9rem var(--font-body);
+  cursor: pointer;
 }
 .advanced {
   border-top: 1px solid var(--color-line);

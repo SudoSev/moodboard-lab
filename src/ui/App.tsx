@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { NOTES } from '../data/notes';
 import { PROFILES } from '../data/profiles';
 import { generatePalettes } from '../engine/generate';
 import { readableOn } from '../engine/contrast';
+import { exportCss } from '../export/css';
+import { exportJson } from '../export/json';
+import { exportTailwind } from '../export/tailwind';
 import type { Palette, Profile, Role } from '../types';
 import { readUrlState, writeUrlState } from '../state/urlState';
 import './app.css';
@@ -18,6 +22,17 @@ const ROLE_NAMES: Record<Role, string> = {
 };
 const DEFAULT_COUNT = 12;
 const MAX_COUNT = 48;
+const WebsiteHero = lazy(() => import('./previews/WebsiteHero'));
+const BusinessCard = lazy(() => import('./previews/BusinessCard'));
+const SocialPost = lazy(() => import('./previews/SocialPost'));
+const AppScreen = lazy(() => import('./previews/AppScreen'));
+const PREVIEWS = [
+  { id: 'website', label: 'Website' },
+  { id: 'business', label: 'Business card' },
+  { id: 'social', label: 'Social post' },
+  { id: 'app', label: 'App screen' },
+] as const;
+type PreviewId = (typeof PREVIEWS)[number]['id'];
 
 function countForCard(card: number | null): number {
   return card === null ? DEFAULT_COUNT : Math.ceil((card + 1) / DEFAULT_COUNT) * DEFAULT_COUNT;
@@ -114,8 +129,19 @@ function ContrastTable({ palette }: { palette: Palette }) {
   );
 }
 
-function DetailDialog({ palette, onClose }: { palette: Palette | null; onClose: () => void }) {
+function DetailDialog({
+  palette,
+  onClose,
+  onCopy,
+  announcement,
+}: {
+  palette: Palette | null;
+  onClose: () => void;
+  onCopy: (value: string, label: string) => void;
+  announcement: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState<PreviewId>('website');
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -146,6 +172,76 @@ function DetailDialog({ palette, onClose }: { palette: Palette | null; onClose: 
               </div>
             ))}
           </div>
+          <section className="preview-section" aria-label="Palette previews">
+            <div
+              className="preview-tabs"
+              role="tablist"
+              tabIndex={-1}
+              aria-label="Preview type"
+              onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                const tabs = [
+                  ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+                ];
+                const current = tabs.indexOf(event.target as HTMLButtonElement);
+                const next =
+                  event.key === 'Home'
+                    ? 0
+                    : event.key === 'End'
+                      ? tabs.length - 1
+                      : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
+                        tabs.length;
+                event.preventDefault();
+                tabs[next].focus();
+                tabs[next].click();
+              }}
+            >
+              {PREVIEWS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  id={`preview-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={preview === id}
+                  aria-controls="preview-panel"
+                  tabIndex={preview === id ? 0 : -1}
+                  onClick={() => setPreview(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div
+              id="preview-panel"
+              role="tabpanel"
+              aria-labelledby={`preview-tab-${preview}`}
+              className="preview-stage"
+              style={
+                {
+                  '--c-primary': palette.hex.primary,
+                  '--c-accent': palette.hex.accent,
+                  '--c-background': palette.hex.background,
+                  '--c-surface': palette.hex.surface,
+                  '--c-text': palette.hex.text,
+                  '--c-on-primary': readableOn(palette.hex.primary),
+                  '--c-on-accent': readableOn(palette.hex.accent),
+                } as CSSProperties
+              }
+            >
+              <Suspense
+                fallback={
+                  <output className="preview-loading" aria-live="polite">
+                    Loading preview…
+                  </output>
+                }
+              >
+                {preview === 'website' && <WebsiteHero />}
+                {preview === 'business' && <BusinessCard />}
+                {preview === 'social' && <SocialPost />}
+                {preview === 'app' && <AppScreen />}
+              </Suspense>
+            </div>
+          </section>
           <p className="reasoning">{palette.reasoning}</p>
           <ContrastTable palette={palette} />
           <section className="note-block" aria-labelledby="note-title">
@@ -154,6 +250,20 @@ function DetailDialog({ palette, onClose }: { palette: Palette | null; onClose: 
             <p>
               <strong>Evidence: {palette.note.evidence}.</strong> {palette.note.caveat}
             </p>
+          </section>
+          <section className="export-panel" aria-labelledby="export-title">
+            <h3 id="export-title">Export this palette</h3>
+            <p>Copy the colors into your project.</p>
+            <output className="sr-only" aria-live="polite">
+              {announcement}
+            </output>
+            <div>
+              <button onClick={() => onCopy(exportCss(palette), 'CSS variables')}>Copy CSS</button>
+              <button onClick={() => onCopy(exportTailwind(palette), 'Tailwind config')}>
+                Copy Tailwind
+              </button>
+              <button onClick={() => onCopy(exportJson(palette), 'JSON')}>Copy JSON</button>
+            </div>
           </section>
           <details className="advanced">
             <summary>Advanced: OKLCH values</summary>
@@ -213,12 +323,12 @@ export function App() {
     writeUrlState({ profile: nextProfile, seed: nextSeed, card: nextCard });
   }
 
-  async function copy(hex: string) {
+  async function copy(value: string, label = value) {
     try {
-      await navigator.clipboard.writeText(hex);
-      setAnnouncement(`${hex} copied to clipboard.`);
+      await navigator.clipboard.writeText(value);
+      setAnnouncement(`${label} copied to clipboard.`);
     } catch {
-      setAnnouncement(`Could not copy ${hex}.`);
+      setAnnouncement(`Could not copy ${label}.`);
     }
   }
 
@@ -299,6 +409,8 @@ export function App() {
       </output>
       <DetailDialog
         palette={selectedPalette}
+        onCopy={copy}
+        announcement={announcement}
         onClose={() => {
           if (card !== null) update(profile, seed, null);
         }}
