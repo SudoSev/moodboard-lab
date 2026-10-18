@@ -1,6 +1,12 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 import { App } from './App';
+
+const writeText = vi.fn().mockResolvedValue(undefined);
+Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText },
+});
 
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
@@ -67,4 +73,20 @@ test('a shared remix URL restores its slider values and selected palette', () =>
   expect(
     within(dialog).getByRole('slider', { name: 'Darker / lighter' }).getAttribute('value'),
   ).toBe('1');
+});
+
+test('clicking a detail swatch code copies its color', async () => {
+  cleanup();
+  writeText.mockClear();
+  window.history.replaceState(null, '', '/?p=trust&s=1');
+  render(<App />);
+  fireEvent.click(screen.getAllByRole('button', { name: /open .* palette/i })[0]);
+
+  const dialog = screen.getByRole('dialog');
+  const copyCode = within(dialog).getByRole('button', { name: /Copy Primary color #[0-9a-f]{6}/i });
+  const hex = copyCode.textContent;
+  fireEvent.click(copyCode);
+
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(hex));
+  expect(document.querySelector('.copy-toast')?.textContent).toBe(`${hex} copied to clipboard.`);
 });

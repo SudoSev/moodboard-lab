@@ -86,20 +86,29 @@ function PaletteCard({
   onCopy: (hex: string) => void;
 }) {
   return (
-    <article className="palette-card">
+    <article
+      className="palette-card reveal"
+      style={{ '--card-primary': palette.hex.primary } as CSSProperties}
+    >
       <div className="palette-bands">
         <button
           className="palette-bands-open"
           onClick={onOpen}
           aria-label={`Open details for ${palette.name}`}
         />
-        {ROLES.map((role) => (
+        {ROLES.map((role, index) => (
           <button
             className="palette-band"
             key={role}
             onClick={() => onCopy(palette.hex[role])}
             aria-label={`Copy ${ROLE_NAMES[role]} color ${palette.hex[role]}`}
-            style={{ backgroundColor: palette.hex[role], color: readableOn(palette.hex[role]) }}
+            style={
+              {
+                '--band-index': index,
+                backgroundColor: palette.hex[role],
+                color: readableOn(palette.hex[role]),
+              } as CSSProperties
+            }
           >
             {palette.hex[role]}
           </button>
@@ -152,7 +161,7 @@ function DetailDialog({
   palette: Palette | null;
   shift: Shift;
   onClose: () => void;
-  onCopy: (value: string, label: string) => void;
+  onCopy: (value: string, label?: string) => void;
   onShiftChange: (shift: Shift) => void;
   onResetShift: () => void;
   announcement: string;
@@ -190,7 +199,14 @@ function DetailDialog({
                 style={{ backgroundColor: palette.hex[role], color: readableOn(palette.hex[role]) }}
               >
                 <span>{ROLE_NAMES[role]}</span>
-                <code>{palette.hex[role]}</code>
+                <button
+                  type="button"
+                  className="swatch-copy"
+                  aria-label={`Copy ${ROLE_NAMES[role]} color ${palette.hex[role]}`}
+                  onClick={() => onCopy(palette.hex[role])}
+                >
+                  <code>{palette.hex[role]}</code>
+                </button>
               </div>
             ))}
           </div>

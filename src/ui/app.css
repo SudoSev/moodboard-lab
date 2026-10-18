@@ -20,7 +20,7 @@
   gap: 0.65rem;
   color: var(--color-ink);
   text-decoration: none;
-  font: 600 1.05rem var(--font-display);
+  font: 600 1.2rem var(--font-display);
 }
 .brand svg {
   width: 1.8rem;
@@ -32,7 +32,7 @@
 .site-tagline,
 .site-footer {
   color: var(--color-muted);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
 }
 .intro {
   padding: clamp(3.5rem, 9vw, 7.5rem) 0 4rem;
@@ -41,7 +41,7 @@
 .eyebrow {
   margin: 0 0 0.7rem;
   color: #755e4a;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -59,7 +59,7 @@
   max-width: 31rem;
   margin: 1.4rem 0 0;
   color: var(--color-muted);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   line-height: 1.6;
 }
 .palette-section {
@@ -118,7 +118,7 @@
 .results-label {
   margin: 1.3rem 0 0.85rem;
   color: var(--color-muted);
-  font-size: 1rem;
+  font-size: 1.1rem;
   text-transform: capitalize;
 }
 .results-label strong {
@@ -170,7 +170,7 @@
   min-height: 3.25rem;
   padding: 0 0.7rem;
   cursor: copy;
-  font: 600 0.78rem var(--font-mono);
+  font: 600 0.95rem var(--font-mono);
   letter-spacing: 0.015em;
 }
 .palette-band:nth-child(even) {
@@ -250,16 +250,28 @@
   overflow: hidden;
   border-radius: 0.8rem;
 }
-.detail-swatches div {
+.detail-swatches > div {
   min-height: 6rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   padding: 0.65rem 0.4rem;
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
-.detail-swatches code,
+.swatch-copy {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: copy;
+}
+.detail-swatches code {
+  font: 0.95rem var(--font-mono);
+}
 .advanced code {
   font: 0.75rem var(--font-mono);
 }
@@ -482,16 +494,16 @@ thead th {
 @keyframes copy-toast {
   0% {
     opacity: 0;
-    translate: 0 0.6rem;
+    transform: translate(-50%, 0.6rem);
   }
   12%,
   82% {
     opacity: 1;
-    translate: 0 0;
+    transform: translate(-50%, 0);
   }
   100% {
     opacity: 0;
-    translate: 0 -0.25rem;
+    transform: translate(-50%, -0.25rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -526,7 +538,7 @@ thead th {
     width: min(100% - 1.25rem, 76rem);
   }
   .site-tagline {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
   .intro {
     padding: 3.25rem 0 3rem;
@@ -592,9 +604,8 @@ thead th {
     min-height: 6.5rem;
     font-size: 1rem;
   }
-  .detail-swatches code,
-  .advanced code {
-    font-size: 0.85rem;
+  .detail-swatches code {
+    font-size: 1rem;
   }
   .preview-tabs button {
     font-size: 1rem;

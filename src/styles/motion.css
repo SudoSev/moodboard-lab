@@ -1,12 +1,91 @@
-/*
-  Motion tokens. Effects (reveal, lift, glow, ribbon) arrive in Phase 7.
-  Every duration reads from these tokens, so reduced motion collapses them all to zero.
-*/
+/* Shared timings and the small set of CSS-only effects used across the interface. */
 :root {
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;
   --dur-base: 250ms;
   --dur-slow: 450ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .palette-card {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .palette-card::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0.2rem;
+    border-radius: 0.95rem;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--card-primary) 72%, transparent),
+      0 0 1rem color-mix(in srgb, var(--card-primary) 26%, transparent);
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .palette-card:hover,
+  .palette-card:focus-within {
+    transform: translateY(-0.2rem);
+  }
+
+  .palette-card:active {
+    transform: translateY(-0.05rem) scale(0.995);
+  }
+
+  .palette-card:hover::after,
+  .palette-card:focus-within::after {
+    opacity: 1;
+  }
+
+  .palette-band {
+    animation: band-wipe var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--band-index) * 40ms);
+  }
+
+  .detail-dialog[open] {
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  @starting-style {
+    .detail-dialog[open] {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.99);
+    }
+  }
+
+  @keyframes band-wipe {
+    from {
+      opacity: 0;
+      transform: translateX(-0.35rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .palette-card.reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 25%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
