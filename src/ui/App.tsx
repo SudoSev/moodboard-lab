@@ -422,7 +422,6 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>Made for curious color people.</span>
-        <a href="privacy.html">Privacy</a>
       </footer>
       <output className="sr-only" aria-live="polite">
         {announcement || `${palettes.length} ${profile} palettes loaded.`}
