@@ -70,6 +70,7 @@ Pushes to `main` then deploy after lint, typecheck, test, and build pass.
 - [Architecture](docs/ARCHITECTURE.md): design, data model, engine pipeline, decision log
 - [Phase plan](docs/PHASES.md): eight build phases with done-when checklists
 - [Handoff](docs/HANDOFF.md): project context for new working sessions
+- [Phase 3 builder handoff](docs/HANDOFF-PHASE-3.md): self-contained brief for another AI tool or developer
 
 ## License
 
