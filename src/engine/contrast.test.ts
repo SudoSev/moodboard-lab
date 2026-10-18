@@ -28,6 +28,7 @@ describe('contrast', () => {
 
   test('chooses a readable foreground for a fill', () => {
     expect(contrastRatio(readableOn('#f0a020'), '#f0a020')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(readableOn('#337fad'), '#337fad')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(readableOn('#2020d0'), '#2020d0')).toBeGreaterThanOrEqual(4.5);
   });
 });

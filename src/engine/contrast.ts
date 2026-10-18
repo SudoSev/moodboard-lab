@@ -1,7 +1,7 @@
 import type { ContrastResult, OklchColor, Role } from '../types';
 import { fitToGamut, toHex } from './gamut';
 
-const DARK = '#111111';
+const DARK = '#000000';
 const LIGHT = '#ffffff';
 const ADJUST_CAP = 0.2;
 const STEP = 0.01;

@@ -31,6 +31,14 @@ test('palette flow works by keyboard and stays on the same origin', async ({ pag
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(openButton).toBeFocused();
+
+  await page
+    .locator('.palette-bands')
+    .first()
+    .click({ position: { x: 30, y: 3 } });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(openButton).toBeFocused();
   expect(outsideRequests).toEqual([]);
 });
 
@@ -53,9 +61,7 @@ test('home page and palette dialog have no automated accessibility violations', 
     .click();
   const paletteDialog = page.getByRole('dialog');
   await expect(paletteDialog).toBeVisible();
-  await page.waitForFunction(
-    () => document.querySelector('.detail-dialog')?.getAnimations().length === 0,
-  );
+  await expect(paletteDialog).toHaveCSS('opacity', '1');
   const dialog = await new AxeBuilder({ page }).analyze();
   expect(
     dialog.violations.map(({ id, impact, nodes }) => ({

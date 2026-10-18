@@ -85,17 +85,22 @@ function PaletteCard({
   onOpen: (trigger: HTMLButtonElement) => void;
   onCopy: (hex: string) => void;
 }) {
+  const nameButton = useRef<HTMLButtonElement>(null);
+
   return (
     <article
       className="palette-card reveal"
       style={{ '--card-primary': palette.hex.primary } as CSSProperties}
     >
-      <div className="palette-bands">
-        <button
-          className="palette-bands-open"
-          onClick={(event) => onOpen(event.currentTarget)}
-          aria-label={`Open details for ${palette.name}`}
-        />
+      <div
+        className="palette-bands"
+        role="presentation"
+        onClick={(event) => {
+          if (event.target === event.currentTarget && nameButton.current) {
+            onOpen(nameButton.current);
+          }
+        }}
+      >
         {ROLES.map((role, index) => (
           <button
             className="palette-band"
@@ -115,6 +120,7 @@ function PaletteCard({
         ))}
       </div>
       <button
+        ref={nameButton}
         className="palette-name"
         onClick={(event) => onOpen(event.currentTarget)}
         aria-label={`Open ${palette.name} palette`}
