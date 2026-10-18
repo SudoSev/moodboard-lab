@@ -2,7 +2,7 @@ import type { OklchColor, ProfileRule, Role } from '../types';
 import { between, type Rng } from './prng';
 
 /** Accent stays at least this colorful so it reads as an accent, even on muted profiles. */
-const MIN_ACCENT_CHROMA = 0.1;
+const MIN_ACCENT_CHROMA = 0.12;
 
 export function assignRoles(
   rng: Rng,
@@ -19,7 +19,7 @@ export function assignRoles(
     primary: { l: between(rng, rule.lightness.primary), c: between(rng, rule.chroma), h: baseHue },
     accent: {
       // Deep profiles (royal, loyal) still get a light enough accent to stand out.
-      l: between(rng, [Math.max(pLo, 0.5), Math.max(pHi, 0.7)]),
+      l: between(rng, [Math.max(pLo, 0.6), Math.max(pHi, 0.75)]),
       c: Math.max(MIN_ACCENT_CHROMA, between(rng, [(cLo + cHi) / 2, cHi * 1.1])),
       h: accentHue,
     },

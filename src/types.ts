@@ -31,6 +31,8 @@ export interface ProfileRule {
   chroma: [number, number];
   lightness: { primary: [number, number]; background: [number, number] };
   harmonies: Harmony[];
+  /** Fixed accent hues (for example gold on purple). Replaces the harmony's accent hue. */
+  accentHues?: [number, number][];
   darkBackground: boolean;
 }
 

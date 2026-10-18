@@ -32,7 +32,10 @@ export function generatePalettes({ profile, seed, remix }: GenerateInput, count 
 
     // Step 3 and 4: roles, then remix shift. The shift draws no random numbers,
     // so remixing never changes which palettes a seed produces.
-    const roles = assignRoles(rng, rule, hue, accentHue(rng, hue, harmony));
+    const accent = rule.accentHues
+      ? normalizeHue(between(rng, pick(rng, rule.accentHues)))
+      : accentHue(rng, hue, harmony);
+    const roles = assignRoles(rng, rule, hue, accent);
     const shifted = applyShift(roles, remix?.shift ?? NO_SHIFT);
     // Step 5: overrides go here (not built in v1).
     // Step 6: contrast fix goes here (Phase 3).
@@ -57,7 +60,7 @@ export function generatePalettes({ profile, seed, remix }: GenerateInput, count 
       hex,
       contrast: [], // Phase 3
       note: { text: '', evidence: 'weak', caveat: '' }, // Phase 4 fills data/notes.ts
-      reasoning: `Base hue ${Math.round(hue)}° with a ${harmony} accent${rule.darkBackground ? ' on a dark background' : ''}.`,
+      reasoning: `Base hue ${Math.round(hue)}° with ${rule.accentHues ? `a signature accent at ${Math.round(accent)}°` : `a ${harmony} accent`}${rule.darkBackground ? ' on a dark background' : ''}.`,
     };
   });
 }

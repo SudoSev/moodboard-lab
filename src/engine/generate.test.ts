@@ -68,4 +68,11 @@ describe('generatePalettes', () => {
       }
     }
   });
+
+  test('profiles with fixed accent hues use them', () => {
+    for (const p of generatePalettes({ profile: 'royal', seed: 1 })) {
+      expect(p.colors.accent.h).toBeGreaterThanOrEqual(80);
+      expect(p.colors.accent.h).toBeLessThanOrEqual(95);
+    }
+  });
 });

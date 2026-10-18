@@ -3,22 +3,21 @@ import type { Profile, ProfileRule } from '../types';
 // Hue guide (OKLCH degrees): red 25, orange 55, yellow 100, green 150, teal 185,
 // cyan 210, blue 255, indigo 275, purple 310, magenta 335, pink 355.
 // Negative hues wrap around. Harmonies are in priority order.
+// Tuned against the color-meaning sources in docs/ARCHITECTURE.md decision D21 (symbolism is
+// culture-dependent and the evidence is thin, so these are design choices, not science).
 export const PROFILES: Record<Profile, ProfileRule> = {
   trust: {
     hueRanges: [
-      [220, 260],
-      [185, 205],
+      [225, 260],
+      [195, 205],
     ],
     chroma: [0.09, 0.15],
     lightness: { primary: [0.42, 0.58], background: [0.95, 0.98] },
-    harmonies: ['analogous', 'split-complementary', 'complementary'],
+    harmonies: ['analogous', 'complementary', 'split-complementary'],
     darkBackground: false,
   },
   loyal: {
-    hueRanges: [
-      [250, 270],
-      [150, 165],
-    ],
+    hueRanges: [[240, 275]],
     chroma: [0.05, 0.1],
     lightness: { primary: [0.28, 0.42], background: [0.94, 0.97] },
     harmonies: ['complementary', 'analogous'],
@@ -27,7 +26,8 @@ export const PROFILES: Record<Profile, ProfileRule> = {
   calm: {
     hueRanges: [
       [175, 215],
-      [285, 310],
+      [145, 165],
+      [240, 260],
     ],
     chroma: [0.03, 0.07],
     lightness: { primary: [0.62, 0.75], background: [0.95, 0.98] },
@@ -42,27 +42,27 @@ export const PROFILES: Record<Profile, ProfileRule> = {
     darkBackground: false,
   },
   cozy: {
-    hueRanges: [[40, 75]],
-    chroma: [0.05, 0.1],
-    lightness: { primary: [0.38, 0.52], background: [0.93, 0.96] },
-    harmonies: ['analogous', 'split-complementary'],
+    hueRanges: [[38, 65]],
+    chroma: [0.06, 0.11],
+    lightness: { primary: [0.4, 0.55], background: [0.93, 0.96] },
+    harmonies: ['analogous'],
     darkBackground: false,
   },
   energy: {
     hueRanges: [
-      [55, 100],
-      [115, 135],
+      [45, 70],
+      [85, 105],
     ],
     chroma: [0.15, 0.2],
-    lightness: { primary: [0.68, 0.8], background: [0.96, 0.99] },
+    lightness: { primary: [0.74, 0.84], background: [0.96, 0.99] },
     harmonies: ['analogous', 'triad', 'complementary'],
     darkBackground: false,
   },
   excited: {
     hueRanges: [
-      [325, 355],
-      [45, 65],
-      [250, 265],
+      [10, 30],
+      [335, 355],
+      [45, 60],
     ],
     chroma: [0.2, 0.28],
     lightness: { primary: [0.58, 0.7], background: [0.95, 0.98] },
@@ -92,18 +92,18 @@ export const PROFILES: Record<Profile, ProfileRule> = {
   playful: {
     hueRanges: [
       [-15, 10],
-      [90, 110],
+      [92, 105],
       [185, 205],
     ],
-    chroma: [0.08, 0.13],
-    lightness: { primary: [0.8, 0.9], background: [0.97, 0.99] },
+    chroma: [0.09, 0.14],
+    lightness: { primary: [0.84, 0.92], background: [0.97, 0.99] },
     harmonies: ['triad', 'split-complementary', 'analogous'],
     darkBackground: false,
   },
   fresh: {
     hueRanges: [
-      [135, 165],
-      [110, 125],
+      [140, 165],
+      [165, 180],
     ],
     chroma: [0.09, 0.16],
     lightness: { primary: [0.65, 0.78], background: [0.97, 0.99] },
@@ -121,10 +121,11 @@ export const PROFILES: Record<Profile, ProfileRule> = {
     darkBackground: false,
   },
   luxury: {
-    hueRanges: [[75, 95]],
+    hueRanges: [[78, 92]],
+    accentHues: [[35, 55]],
     chroma: [0.06, 0.11],
     lightness: { primary: [0.72, 0.82], background: [0.12, 0.18] },
-    harmonies: ['analogous', 'complementary'],
+    harmonies: ['complementary'],
     darkBackground: true,
   },
   royal: {
@@ -132,19 +133,22 @@ export const PROFILES: Record<Profile, ProfileRule> = {
       [295, 315],
       [10, 25],
     ],
+    accentHues: [[80, 95]],
     chroma: [0.1, 0.18],
     lightness: { primary: [0.3, 0.42], background: [0.95, 0.97] },
-    harmonies: ['split-complementary', 'analogous', 'complementary'],
+    harmonies: ['complementary'],
     darkBackground: false,
   },
   modern: {
-    hueRanges: [
-      [230, 280],
-      [150, 170],
+    hueRanges: [[230, 280]],
+    accentHues: [
+      [250, 265],
+      [25, 40],
+      [160, 175],
     ],
     chroma: [0.01, 0.03],
     lightness: { primary: [0.35, 0.5], background: [0.95, 0.98] },
-    harmonies: ['complementary', 'split-complementary'],
+    harmonies: ['complementary'],
     darkBackground: false,
   },
   futuristic: {
