@@ -85,7 +85,7 @@ function PaletteCard({
         <button
           className="palette-bands-open"
           onClick={onOpen}
-          aria-label={`Open ${palette.name} palette`}
+          aria-label={`Open details for ${palette.name}`}
         />
         {ROLES.map((role) => (
           <button
