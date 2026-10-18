@@ -4,7 +4,7 @@ Pick a feeling, get a palette.
 
 Moodboard Lab turns a psychological profile (Trust, Calm, Royal, Futuristic, and more) into a grid of paint-chip color palettes. Open one to see it on realistic mockups, remix it with simple sliders, and export it as CSS, Tailwind, or JSON.
 
-**Status:** Phases 1 and 2 are done: scaffold, CI, and a tested palette engine for 16 profiles. There is no real UI yet. The contrast checker is next.
+**Status:** Phases 1 to 3 are done: scaffold, tested palette generation, and WCAG contrast checks. The core UI is next. [Open the live site](https://moodboard-lab.vercel.app/).
 
 ## Planned features
 
@@ -24,7 +24,7 @@ Moodboard Lab turns a psychological profile (Trust, Calm, Royal, Futuristic, and
 | Styling    | Tailwind, native HTML elements, CSS-first motion    |
 | Color math | OKLCH with `culori`                                 |
 | Tests      | Vitest with Testing Library (Playwright in Phase 8) |
-| Hosting    | GitHub Pages                                        |
+| Hosting    | Vercel                                              |
 
 ## Development
 
@@ -57,13 +57,7 @@ Measured at the end of Phase 1 with an empty app shell.
 
 ## Deploying
 
-The build is static and host-agnostic. Set `BASE_PATH` for a sub-path host (the CI uses `/moodboard-lab/`). For GitHub Pages:
-
-1. Make the repo public (Pages on a free plan needs this for project sites).
-2. Set the repo variable `DEPLOY_PAGES` to `true`.
-3. In Settings, Pages, set the source to GitHub Actions.
-
-Pushes to `main` then deploy after lint, typecheck, test, and build pass.
+The static site is hosted on Vercel and deploys from the private GitHub repo. GitHub Actions runs lint, typecheck, tests, and build on pushes to `main`.
 
 ## Docs
 
