@@ -1,0 +1,19 @@
+/*
+  Neutral chrome tokens only. Palette colors never live here:
+  they arrive as CSS variables on preview wrappers.
+*/
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-paper: #faf8f5;
+  --color-surface: #ffffff;
+  --color-ink: #1c1b1f;
+  --color-muted: #5f5c66;
+  --color-line: #e6e2db;
+  --color-focus: #2f4bd8;
+
+  --radius-chip: 1.25rem;
+  --radius-pill: 999px;
+}
