@@ -4,7 +4,7 @@ Pick a feeling, get a palette.
 
 Moodboard Lab turns a psychological profile (Trust, Calm, Royal, Futuristic, and more) into a grid of paint-chip color palettes. Open one to see it on realistic mockups, remix it with simple sliders, and export it as CSS, Tailwind, or JSON.
 
-**Status:** Phase 1 (scaffold and pipeline) is done. The app is an empty shell. The palette engine is next.
+**Status:** Phases 1 and 2 are done: scaffold, CI, and a tested palette engine for 16 profiles. There is no real UI yet. The contrast checker is next.
 
 ## Planned features
 
