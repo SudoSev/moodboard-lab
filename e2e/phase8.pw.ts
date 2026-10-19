@@ -45,6 +45,8 @@ test('palette flow works by keyboard and stays on the same origin', async ({ pag
 test('home page and palette dialog have no automated accessibility violations', async ({
   page,
 }) => {
+  // Reduced motion skips the dialog entrance, so axe never samples half-blended colors.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const home = await new AxeBuilder({ page }).analyze();
   expect(
