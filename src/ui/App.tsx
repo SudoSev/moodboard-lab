@@ -519,6 +519,7 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>Made for curious color people.</span>
+        <span className="designer-credit">Created by Nazarian Designs</span>
       </footer>
       <output className="sr-only" aria-live="polite">
         {announcement || `${palettes.length} ${profile} palettes loaded.`}

@@ -189,6 +189,15 @@
   padding: 1.25rem 0 2rem;
   border-top: 1px solid var(--color-line);
 }
+.designer-credit {
+  color: var(--color-muted);
+  font:
+    22px/1.25 'Snell Roundhand',
+    'Apple Chancery',
+    'Segoe Script',
+    'Brush Script MT',
+    cursive;
+}
 .site-footer a {
   color: inherit;
   text-underline-offset: 0.2em;
@@ -532,8 +541,16 @@ thead th {
   .site-footer {
     width: min(100% - 1.25rem, 76rem);
   }
+  .site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
   .site-tagline {
     font-size: 0.95rem;
+  }
+  .designer-credit {
+    font-size: 1.25rem;
   }
   .intro {
     padding: 3.25rem 0 3rem;
