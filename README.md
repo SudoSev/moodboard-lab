@@ -2,7 +2,7 @@
 
 **Pick a feeling, get a palette.** Explore color palettes shaped around 16 moods, preview them in familiar layouts, remix them, and copy the result into a project.
 
-[Open the live Vercel demo](https://moodboard-lab.vercel.app/) · [![CI](https://github.com/Ninjasnaz/moodboard-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ninjasnaz/moodboard-lab/actions/workflows/ci.yml)
+[Open the live Vercel demo](https://moodboard-lab.vercel.app/) · [![CI](https://github.com/SudoSev/moodboard-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SudoSev/moodboard-lab/actions/workflows/ci.yml)
 
 ![Moodboard Lab walkthrough: choose a mood, preview and remix a palette, then copy JSON](docs/assets/demo.gif)
 
