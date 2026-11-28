@@ -10,3 +10,7 @@ test-results/
 .DS_Store
 .idea/
 .vscode/
+
+# Personal planning docs (kept local, never published)
+docs/*.md
+HANDOFF*.md

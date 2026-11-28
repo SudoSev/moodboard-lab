@@ -48,7 +48,7 @@ npx playwright install chromium webkit  # one-time browser setup
 npm run test:e2e
 ```
 
-GitHub Actions runs the checks on pushes to `main` and pull requests. Vercel hosts the live site from the private GitHub repository.
+GitHub Actions runs the checks on pushes to `main` and pull requests. Vercel hosts the live site and deploys it from this repository.
 
 ## License
 
